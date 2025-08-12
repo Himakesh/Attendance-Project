@@ -1,0 +1,67 @@
+clc; clear; close all;
+
+% Load dataset path
+dataset_path = 'C:\Users\Dell\Documents\matlab\dataset\';
+subfolders = dir(dataset_path);
+subfolders = subfolders([subfolders.isdir]);
+subfolders(ismember({subfolders.name}, {'.', '..'})) = [];
+
+% Load stored face encodings
+face_encodings = containers.Map;
+face_labels = {};
+
+for i = 1:length(subfolders)
+    person_name = subfolders(i).name;
+    person_folder = fullfile(dataset_path, person_name);
+    image_files = dir(fullfile(person_folder, '*.jpg'));
+    
+    for j = 1:length(image_files)
+        img_path = fullfile(person_folder, image_files(j).name);
+        img = imread(img_path);
+        
+        face_detector = vision.CascadeObjectDetector();
+        bbox = step(face_detector, img);
+        if ~isempty(bbox)
+            face_img = imcrop(img, bbox(1, :));
+            face_encodings(person_name) = face_img; % Storing cropped faces
+            face_labels{end + 1} = person_name;
+        end
+    end
+end
+
+disp('✅ Face database loaded.');
+
+% Open camera
+cam = webcam;
+disp('Press "q" to exit.');
+
+while true
+    img = snapshot(cam);
+    face_detector = vision.CascadeObjectDetector();
+    bbox = step(face_detector, img);
+    
+    if ~isempty(bbox)
+        detected_face = imcrop(img, bbox(1, :));
+        
+        for k = 1:length(face_labels)
+            stored_face = face_encodings(face_labels{k});
+            
+            % Compare faces (simple pixel-wise comparison for now)
+            if size(detected_face) == size(stored_face) && all(detected_face(:) == stored_face(:))
+                disp(['✅ Attendance marked for: ' face_labels{k}]);
+                break;
+            end
+        end
+    end
+    
+    imshow(img);
+    title('Press "q" to exit');
+    
+    key = waitforbuttonpress;
+    if key && strcmp(get(gcf, 'CurrentCharacter'), 'q')
+        break;
+    end
+end
+
+clear cam;
+disp('✅ Face attendance completed.');

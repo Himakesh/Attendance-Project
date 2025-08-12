@@ -1,0 +1,15 @@
+clc; clear; close all;
+
+% Define file path
+attendance_file = 'C:\Users\Dell\Documents\matlab\attendance.xlsx';
+
+% Define headers
+headers = {'Roll No', 'Name', 'Date', 'Attendance %'};
+
+% Create an empty table
+df = cell2table(cell(0, length(headers)), 'VariableNames', headers);
+
+% Write to Excel file
+writetable(df, attendance_file);
+
+disp('✅ Attendance sheet initialized successfully.');

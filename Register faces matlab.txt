@@ -1,0 +1,38 @@
+clc; clear; close all;
+
+% Create dataset folder if it doesn’t exist
+dataset_path = 'C:\Users\Dell\Documents\matlab\dataset\';
+if ~exist(dataset_path, 'dir')
+    mkdir(dataset_path);
+end
+
+% Initialize webcam
+cam = webcam;
+disp('📸 Capture images by pressing any key. Press "q" to exit.');
+
+person_name = input('Enter your name: ', 's');
+person_folder = fullfile(dataset_path, person_name);
+if ~exist(person_folder, 'dir')
+    mkdir(person_folder);
+end
+
+img_count = 0;
+while true
+    img = snapshot(cam);
+    imshow(img);
+    title('Press any key to capture, "q" to exit');
+    
+    key = waitforbuttonpress;
+    if key && strcmp(get(gcf, 'CurrentCharacter'), 'q')
+        break;
+    end
+
+    % Save image
+    img_count = img_count + 1;
+    filename = fullfile(person_folder, sprintf('%s_%d.jpg', person_name, img_count));
+    imwrite(img, filename);
+    disp(['✅ Image saved: ' filename]);
+end
+
+clear cam;
+disp('✅ Face registration completed.');
